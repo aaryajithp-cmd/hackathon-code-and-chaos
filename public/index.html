@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>EcoMess — Food Waste Management</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="EcoMess — Smart mess food waste management system for colleges. Track meals, reduce waste, and save resources.">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Inter','Poppins',sans-serif;}
+body{background:#fff;color:#0f172a;height:100vh;overflow:hidden;cursor:none;transition: background 0.4s, color 0.4s;}
+.bg{position:fixed;inset:0;background:radial-gradient(circle at 20% 20%, #e6f7f4 0%, transparent 40%),radial-gradient(circle at 80% 30%, #e0f2fe 0%, transparent 45%),radial-gradient(circle at 50% 90%, #f0fdfa 0%, transparent 40%);z-index:-3;transition: background 0.4s;}
+.leaves-container{position:fixed;inset:0;pointer-events:none;z-index:1;}
+.leaf{position:absolute;width:24px;height:24px;background:linear-gradient(135deg,#22c55e,#14b8a6);border-radius:0 70% 0 70%;opacity:.7;animation:leafFall linear infinite;}
+@keyframes leafFall{0%{transform:translateY(-10vh) rotate(0deg);opacity:0;}10%{opacity:1;}100%{transform:translateY(110vh) rotate(360deg);opacity:0;}}
+.cursor{position:fixed;width:14px;height:14px;border-radius:50%;background:#14b8a6;pointer-events:none;z-index:10001;transform:translate(-50%,-50%);transition: background 0.4s;}
+.cursor-tail{position:fixed;width:8px;height:8px;border-radius:50%;background:rgba(20,184,166,.5);pointer-events:none;z-index:10000;transition: background 0.4s;}
+.container{position:relative;z-index:2;height:100vh;display:flex;align-items:center;justify-content:center;padding:60px;}
+.content{width:100%;max-width:900px;text-align:center;}
+.quote{font-size:1.1rem;font-weight:500;margin-bottom:22px;background:linear-gradient(90deg,#0d9488,#2563eb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:fadeQuote 12s infinite;}
+@keyframes fadeQuote{0%{opacity:0;transform:translateY(8px);}20%{opacity:1;}80%{opacity:1;}100%{opacity:0;transform:translateY(-8px);}}
+h1{font-size:3.4rem;font-weight:800;margin-bottom:46px;background:linear-gradient(90deg,#0d9488,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.buttons{display:flex;gap:30px;justify-content:center;margin-bottom:60px;}
+.btn{padding:22px 56px;border-radius:20px;text-decoration:none;font-size:1.2rem;font-weight:700;transition:.3s ease, background 0.4s, color 0.4s;}
+.primary{background:#14b8a6;color:white;}
+.secondary{background:#f1f5f9;color:#0f172a;}
+.btn:hover{animation:heartbeat 1s infinite;box-shadow:0 25px 50px rgba(20,184,166,.35);}
+@keyframes heartbeat{0%,50%,100%{transform:scale(1);}25%,75%{transform:scale(1.06);}}
+.badges{display:flex;gap:26px;justify-content:center;}
+.badge{min-width:210px;padding:28px;border-radius:22px;backdrop-filter:blur(10px);box-shadow:0 20px 40px rgba(15,23,42,.08);transition:.4s ease, background 0.4s, color 0.4s;animation:coolFloat 8s ease-in-out infinite;}
+.badge:nth-child(1){background:linear-gradient(135deg,#ecfeff,#d1fae5);}
+.badge:nth-child(2){background:linear-gradient(135deg,#eff6ff,#dbeafe);}
+.badge:nth-child(3){background:linear-gradient(135deg,#f0fdfa,#ccfbf1);}
+@keyframes coolFloat{0%{transform:translateY(0);}50%{transform:translateY(-12px);}100%{transform:translateY(0);}}
+.badge h2{font-size:2.5rem;font-weight:800;background:linear-gradient(90deg,#0d9488,#2563eb);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.badge p{margin-top:10px;font-size:.95rem;color:#334155;}
+.modal-overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(15,23,42,0.4);backdrop-filter:blur(8px);opacity:0;pointer-events:none;transition:.4s;z-index:9999;}
+.modal-overlay.active{opacity:1;pointer-events:all;}
+.modal{position:relative;width:380px;padding:40px;border-radius:24px;background:linear-gradient(135deg,#ecfeff,#d1fae5);box-shadow:0 40px 80px rgba(0,0,0,0.25);text-align:center;transform:scale(.8);transition:.4s, background 0.4s, color 0.4s;}
+.modal-overlay.active .modal{transform:scale(1);}
+.chef-modal{background:#0f172a;color:white;border:2px solid #f97316;box-shadow:0 0 40px rgba(249,115,22,.6);}
+.input-group{margin-bottom:18px;}
+.input-group input{width:100%;padding:14px;border-radius:14px;border:none;outline:none;font-size:.95rem;}
+.login-btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:1rem;font-weight:700;cursor:pointer;transition:transform 0.2s, box-shadow 0.2s;}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(0,0,0,0.2);}
+.login-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none;box-shadow:none;}
+.student-btn{background:#14b8a6;color:white;}
+.chef-btn{background:#f97316;color:white;}
+.close-btn{position:absolute;top:18px;right:24px;font-size:1.6rem;cursor:pointer;}
+.login-error{color:#ef4444;font-size:0.85rem;margin-top:10px;min-height:1.2em;}
+.login-loading{color:#14b8a6;font-size:0.85rem;margin-top:10px;}
+body.dark-mode{background:#0f172a;color:#f1f5f9;}
+body.dark-mode .bg{background:radial-gradient(circle at 20% 20%, #1f2937 0%, transparent 40%),radial-gradient(circle at 80% 30%, #1e40af 0%, transparent 45%),radial-gradient(circle at 50% 90%, #047857 0%, transparent 40%);}
+body.dark-mode .btn.primary{background:#10b981;color:white;}
+body.dark-mode .btn.secondary{background:#334155;color:#f1f5f9;}
+body.dark-mode .badge:nth-child(1){background:linear-gradient(135deg,#064e3b,#065f46);}
+body.dark-mode .badge:nth-child(2){background:linear-gradient(135deg,#0f172a,#1e293b);}
+body.dark-mode .badge:nth-child(3){background:linear-gradient(135deg,#064e3b,#047857);}
+body.dark-mode .badge p{color:#cbd5e1;}
+body.dark-mode .modal{background:#1e293b;color:#f1f5f9;}
+body.dark-mode .chef-modal{background:#111827;color:white;border:2px solid #f97316;box-shadow:0 0 40px rgba(249,115,22,.6);}
+#darkToggle{position:fixed;top:18px;left:18px;padding:10px 16px;border:none;border-radius:12px;background:#14b8a6;color:white;cursor:pointer;font-weight:700;z-index:10002;transition: background 0.3s, color 0.3s;}
+body.dark-mode #darkToggle{background:#f97316;color:white;}
+.db-status{position:fixed;bottom:18px;right:18px;padding:8px 16px;border-radius:10px;font-size:0.8rem;font-weight:600;z-index:10002;transition:all 0.3s;}
+.db-status.connected{background:#d1fae5;color:#065f46;}
+.db-status.disconnected{background:#fef2f2;color:#991b1b;}
+@media(max-width:800px){h1{font-size:2.6rem;}.buttons{flex-direction:column;}.badges{flex-direction:column;}}
+</style>
+</head>
+<body>
+
+<button id="darkToggle">Dark Mode</button>
+<div class="db-status disconnected" id="dbStatus">⏳ Checking DB...</div>
+<div class="bg"></div>
+<div class="cursor" id="cursor"></div>
+<div class="leaves-container" id="leaves"></div>
+
+<div class="container">
+  <div class="content">
+    <div class="quote" id="quoteText">Food waste is not a shortage problem, it's a management problem.</div>
+    <h1>Track Less Waste.</h1>
+    <div class="buttons">
+      <a href="#" class="btn primary" id="openStudent">Student Portal</a>
+      <a href="#" class="btn secondary" id="openChef">Kitchen Dashboard</a>
+    </div>
+    <div class="badges">
+      <div class="badge"><h2 id="waste">0</h2><p>Kg Waste Reduced / Day</p></div>
+      <div class="badge"><h2 id="meals">0</h2><p>Meals Rescued</p></div>
+      <div class="badge"><h2 id="students">0</h2><p>People Benefited</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- STUDENT MODAL -->
+<div class="modal-overlay" id="studentModal">
+  <div class="modal">
+    <span class="close-btn" onclick="closeModal('studentModal')">&times;</span>
+    <h2>Welcome Student 👋</h2>
+    <form id="studentLoginForm">
+      <div class="input-group"><input type="text" id="studentId" placeholder="Student ID" required></div>
+      <div class="input-group"><input type="password" id="studentPass" placeholder="Password" required></div>
+      <button type="submit" class="login-btn student-btn" id="studentLoginBtn">Login</button>
+      <div id="studentError" class="login-error"></div>
+    </form>
+  </div>
+</div>
+
+<!-- CHEF MODAL -->
+<div class="modal-overlay" id="chefModal">
+  <div class="modal chef-modal">
+    <span class="close-btn" onclick="closeModal('chefModal')">&times;</span>
+    <h2>Chef Access 🔥</h2>
+    <form id="chefLoginForm">
+      <div class="input-group"><input type="text" id="chefId" placeholder="Chef ID" required></div>
+      <div class="input-group"><input type="password" id="chefPass" placeholder="Password" required></div>
+      <button type="submit" class="login-btn chef-btn" id="chefLoginBtn">Enter Kitchen</button>
+      <div id="chefError" class="login-error"></div>
+    </form>
+  </div>
+</div>
+
+<script>
+const API = window.location.origin;
+
+// ── Health check (DB status badge) ──
+async function checkHealth() {
+  const el = document.getElementById('dbStatus');
+  try {
+    const res = await fetch(API + '/api/health');
+    const data = await res.json();
+    if (data.database === 'connected') {
+      el.textContent = '✅ DB Connected';
+      el.className = 'db-status connected';
+    } else {
+      el.textContent = '❌ DB Disconnected';
+      el.className = 'db-status disconnected';
+    }
+  } catch (e) {
+    el.textContent = '❌ Server Offline';
+    el.className = 'db-status disconnected';
+  }
+}
+checkHealth();
+setInterval(checkHealth, 15000);
+
+// ── LEAVES ──
+const leafContainer = document.getElementById("leaves");
+for(let i=0;i<35;i++){
+  const leaf=document.createElement("div");
+  leaf.className="leaf";
+  leaf.style.left=Math.random()*100+"vw";
+  leaf.style.animationDuration=(8+Math.random()*8)+"s";
+  leaf.style.animationDelay=Math.random()*6+"s";
+  leafContainer.appendChild(leaf);
+}
+
+// ── CURSOR + TAIL ──
+const cursor=document.getElementById("cursor");
+const tails=[];
+for(let i=0;i<10;i++){
+  const t=document.createElement("div");
+  t.className="cursor-tail";
+  document.body.appendChild(t);
+  tails.push({el:t,x:0,y:0});
+}
+document.addEventListener("mousemove",e=>{
+  cursor.style.left=e.clientX+"px";
+  cursor.style.top=e.clientY+"px";
+  tails[0].x=e.clientX;
+  tails[0].y=e.clientY;
+});
+function animateTail(){
+  for(let i=1;i<tails.length;i++){
+    tails[i].x+=(tails[i-1].x-tails[i].x)*0.25;
+    tails[i].y+=(tails[i-1].y-tails[i].y)*0.25;
+    tails[i].el.style.left=tails[i].x+"px";
+    tails[i].el.style.top=tails[i].y+"px";
+  }
+  requestAnimationFrame(animateTail);
+}
+animateTail();
+
+// ── QUOTES ──
+const quotes=["Food waste is not a shortage problem, it's a management problem.","Technology can turn excess into impact.","Smart food systems build sustainable futures."];
+let q=0;
+setInterval(()=>{q=(q+1)%quotes.length;document.getElementById("quoteText").innerText=quotes[q];},12000);
+
+// ── COUNTERS ──
+function count(id,target){
+  let c=0;
+  const el=document.getElementById(id);
+  const t=setInterval(()=>{el.innerText=++c;if(c>=target) clearInterval(t);},25);
+}
+count("waste",128);
+count("meals",94);
+count("students",76);
+
+// ── MODALS ──
+document.getElementById("openStudent").onclick=(e)=>{e.preventDefault();document.getElementById("studentModal").classList.add("active");}
+document.getElementById("openChef").onclick=(e)=>{e.preventDefault();document.getElementById("chefModal").classList.add("active");}
+function closeModal(id){document.getElementById(id).classList.remove("active");}
+window.onclick=(e)=>{if(e.target.classList.contains("modal-overlay")) e.target.classList.remove("active");}
+
+// ── DARK MODE ──
+document.getElementById("darkToggle").onclick=()=>{document.body.classList.toggle("dark-mode");}
+
+// ══════════════════════════════════════════
+//  LOGIN — Connected to MongoDB Backend
+// ══════════════════════════════════════════
+
+// Student Login
+document.getElementById('studentLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('studentError');
+  const btn = document.getElementById('studentLoginBtn');
+
+  const userId = document.getElementById('studentId').value.trim();
+  const password = document.getElementById('studentPass').value;
+
+  if (!userId || !password) {
+    errorEl.textContent = 'Please enter both ID and Password';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Logging in...';
+  errorEl.textContent = '';
+
+  try {
+    const res = await fetch(API + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, password, role: 'student' })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      // Store user info and redirect
+      sessionStorage.setItem('ecomess_user', JSON.stringify(data.user));
+      window.location.href = 'student.html';
+    } else {
+      errorEl.textContent = data.error || 'Login failed';
+      btn.disabled = false;
+      btn.textContent = 'Login';
+    }
+  } catch (err) {
+    errorEl.textContent = 'Server error — is the backend running?';
+    btn.disabled = false;
+    btn.textContent = 'Login';
+  }
+});
+
+// Chef Login
+document.getElementById('chefLoginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('chefError');
+  const btn = document.getElementById('chefLoginBtn');
+
+  const userId = document.getElementById('chefId').value.trim();
+  const password = document.getElementById('chefPass').value;
+
+  if (!userId || !password) {
+    errorEl.textContent = 'Please enter both ID and Password';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Logging in...';
+  errorEl.textContent = '';
+
+  try {
+    const res = await fetch(API + '/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, password, role: 'chef' })
+    });
+    const data = await res.json();
+
+    if (res.ok) {
+      sessionStorage.setItem('ecomess_user', JSON.stringify(data.user));
+      window.location.href = 'chef.html';
+    } else {
+      errorEl.textContent = data.error || 'Login failed';
+      btn.disabled = false;
+      btn.textContent = 'Enter Kitchen';
+    }
+  } catch (err) {
+    errorEl.textContent = 'Server error — is the backend running?';
+    btn.disabled = false;
+    btn.textContent = 'Enter Kitchen';
+  }
+});
+</script>
+</body>
+</html>
